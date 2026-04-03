@@ -1,0 +1,300 @@
+Build a production-ready, full-stack "C Programming Learning Platform" web application with modern UI/UX and scalable architecture.
+
+TECH STACK:
+
+Frontend: React.js (with Tailwind CSS for styling)
+
+Backend: Node.js with Express.js
+
+Database: MySQL
+
+Authentication: JWT-based authentication
+
+Optional: Use REST API architecture
+
+
+CORE FEATURES:
+
+1. USER AUTHENTICATION SYSTEM:
+
+
+
+Registration and login with email & password
+
+Password hashing using bcrypt
+
+JWT authentication with protected routes
+
+Logout functionality
+
+Store users in MySQL database
+
+
+2. USER DASHBOARD:
+
+
+
+Personalized dashboard after login
+
+Show user progress (completed lessons)
+
+Display recent activity
+
+Progress bar visualization
+
+
+3. COMPLETE C PROGRAMMING COURSE:
+Structure course into modules:
+
+
+
+Module 1: Introduction to C
+
+Module 2: Variables & Data Types
+
+Module 3: Operators
+
+Module 4: Control Statements (if, switch, loops)
+
+Module 5: Functions
+
+Module 6: Arrays & Strings
+
+Module 7: Pointers (detailed)
+
+Module 8: Structures & Unions
+
+Module 9: File Handling
+
+Module 10: Advanced Concepts
+
+
+Each lesson must include:
+
+Title
+
+Detailed explanation
+
+Syntax
+
+Example programs
+
+Output
+
+Notes section
+
+
+4. 50+ C PROGRAM EXAMPLES SECTION:
+Include categorized programs:
+
+
+
+Basic programs
+
+Pattern programs
+
+Array programs
+
+String programs
+
+Pointer programs
+
+File handling programs
+
+
+Each program must have:
+
+Problem statement
+
+Code
+
+Output
+
+Step-by-step explanation
+
+
+5. CODE EDITOR FEATURES:
+
+
+
+Syntax highlighting for C language (use Prism.js or similar)
+
+Copy-to-clipboard button
+
+Clean code display UI
+
+
+6. AI CHATBOT INTEGRATION:
+
+
+
+Chat interface for asking C programming questions
+
+Input box + chat response UI
+
+Backend API to process AI queries
+
+Should respond with explanations and code examples
+
+
+7. SEARCH FUNCTIONALITY:
+
+
+
+Global search bar
+
+Search topics, lessons, programs instantly
+
+
+8. DARK MODE:
+
+
+
+Toggle between light and dark theme
+
+Save user preference
+
+
+9. STUDENT PROGRESS TRACKING:
+
+
+
+Mark lessons as completed
+
+Store progress in database
+
+Show completion percentage
+
+Resume learning feature
+
+
+10. UI/UX DESIGN:
+
+
+
+Modern, clean, minimal UI
+
+Fully responsive (mobile, tablet, desktop)
+
+Sidebar navigation
+
+Smooth animations and transitions
+
+Use cards, icons, and sections
+
+
+11. ADMIN PANEL (ADVANCED):
+
+
+
+Admin login
+
+Add/edit/delete lessons and programs
+
+Manage users
+
+View analytics (basic)
+
+
+12. DATABASE DESIGN (MySQL TABLES):
+
+
+
+users (id, name, email, password, created_at)
+
+progress (user_id, lesson_id, completed)
+
+lessons (id, title, content, module)
+
+programs (id, title, code, output, explanation, category)
+
+
+13. API STRUCTURE:
+
+
+
+Auth APIs (register, login)
+
+User APIs (profile, progress)
+
+Course APIs (lessons, programs)
+
+Chatbot API
+
+
+14. SECURITY:
+
+
+
+Input validation
+
+SQL injection protection
+
+Secure password storage
+
+Error handling
+
+
+15. PERFORMANCE & BEST PRACTICES:
+
+
+
+Modular folder structure
+
+Clean and readable code
+
+Reusable components
+
+Lazy loading where needed
+
+
+16. EXTRA FEATURES:
+
+
+
+Code copy button
+
+Loading spinners
+
+Toast notifications
+
+404 page
+
+SEO-friendly structure
+
+
+OUTPUT REQUIREMENTS:
+
+Provide complete frontend and backend code
+
+Include folder structure
+
+Include MySQL schema (SQL queries)
+
+Include setup instructions (step-by-step)
+
+Include .env example file
+
+Make everything production-level and ready to deploy
+
+
+IMPORTANT:
+
+Do NOT generate basic template code
+
+Generate real working project code
+
+Follow best practices
+
+Write clean, well-commented code
+
+
+OPTIONAL (if supported):
+
+Add Docker support
+
+Add deployment guide (Vercel/Render)
+
+
+FINAL NOTE:
+Generate the project step-by-step, file by file, explaining each part clearly.Start building step by step with explanation 

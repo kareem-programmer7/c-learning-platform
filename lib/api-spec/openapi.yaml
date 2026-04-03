@@ -1,0 +1,981 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: C Programming Learning Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User operations
+  - name: lessons
+    description: Course lessons operations
+  - name: programs
+    description: Code programs operations
+  - name: progress
+    description: Student progress operations
+  - name: search
+    description: Search operations
+  - name: chatbot
+    description: AI Chatbot operations
+  - name: admin
+    description: Admin operations
+  - name: dashboard
+    description: Dashboard summary operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # Auth endpoints
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # Dashboard
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  # Lessons
+  /lessons:
+    get:
+      operationId: getLessons
+      tags: [lessons]
+      summary: Get all lessons
+      parameters:
+        - name: module
+          in: query
+          schema:
+            type: ["integer", "null"]
+          description: Filter by module number
+      responses:
+        "200":
+          description: List of lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+    post:
+      operationId: createLesson
+      tags: [lessons]
+      summary: Create a new lesson (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLessonBody"
+      responses:
+        "201":
+          description: Lesson created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateLesson
+      tags: [lessons]
+      summary: Update a lesson (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLessonBody"
+      responses:
+        "200":
+          description: Lesson updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    delete:
+      operationId: deleteLesson
+      tags: [lessons]
+      summary: Delete a lesson (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Lesson deleted
+
+  /modules:
+    get:
+      operationId: getModules
+      tags: [lessons]
+      summary: Get all modules with lesson counts
+      responses:
+        "200":
+          description: List of modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Module"
+
+  # Programs
+  /programs:
+    get:
+      operationId: getPrograms
+      tags: [programs]
+      summary: Get all programs
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+          description: Filter by category
+      responses:
+        "200":
+          description: List of programs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Program"
+    post:
+      operationId: createProgram
+      tags: [programs]
+      summary: Create a new program (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProgramBody"
+      responses:
+        "201":
+          description: Program created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+
+  /programs/{id}:
+    get:
+      operationId: getProgram
+      tags: [programs]
+      summary: Get a program by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Program detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProgram
+      tags: [programs]
+      summary: Update a program (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProgramBody"
+      responses:
+        "200":
+          description: Program updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+    delete:
+      operationId: deleteProgram
+      tags: [programs]
+      summary: Delete a program (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Program deleted
+
+  /program-categories:
+    get:
+      operationId: getProgramCategories
+      tags: [programs]
+      summary: Get all program categories with counts
+      responses:
+        "200":
+          description: List of program categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgramCategory"
+
+  # Progress
+  /progress:
+    get:
+      operationId: getUserProgress
+      tags: [progress]
+      summary: Get progress for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User progress list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Progress"
+
+  /progress/{lessonId}:
+    post:
+      operationId: markLessonComplete
+      tags: [progress]
+      summary: Mark a lesson as complete
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+    delete:
+      operationId: markLessonIncomplete
+      tags: [progress]
+      summary: Mark a lesson as incomplete
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Progress removed
+
+  # Search
+  /search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search lessons and programs
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
+  # Chatbot
+  /chatbot/ask:
+    post:
+      operationId: askChatbot
+      tags: [chatbot]
+      summary: Ask the AI chatbot a C programming question
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatbotAskBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatbotResponse"
+
+  /chatbot/history:
+    get:
+      operationId: getChatHistory
+      tags: [chatbot]
+      summary: Get chat history for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    delete:
+      operationId: clearChatHistory
+      tags: [chatbot]
+      summary: Clear chat history for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: History cleared
+
+  # Admin
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: Get all users (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get platform statistics (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users/{id}:
+    delete:
+      operationId: deleteUser
+      tags: [admin]
+      summary: Delete a user (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: User deleted
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - name
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - role
+        - createdAt
+
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+        completedLessons:
+          type: integer
+      required:
+        - id
+        - name
+        - email
+        - role
+        - createdAt
+        - completedLessons
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalLessons:
+          type: integer
+        completedLessons:
+          type: integer
+        completionPercentage:
+          type: number
+        totalPrograms:
+          type: integer
+        recentProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecentProgressItem"
+        nextLesson:
+          $ref: "#/components/schemas/LessonSummary"
+          nullable: true
+      required:
+        - totalLessons
+        - completedLessons
+        - completionPercentage
+        - totalPrograms
+        - recentProgress
+
+    RecentProgressItem:
+      type: object
+      properties:
+        lessonId:
+          type: integer
+        lessonTitle:
+          type: string
+        moduleNumber:
+          type: integer
+        completedAt:
+          type: string
+      required:
+        - lessonId
+        - lessonTitle
+        - moduleNumber
+        - completedAt
+
+    LessonSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        moduleNumber:
+          type: integer
+      required:
+        - id
+        - title
+        - moduleNumber
+
+    Module:
+      type: object
+      properties:
+        moduleNumber:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        lessonCount:
+          type: integer
+        completedCount:
+          type: integer
+      required:
+        - moduleNumber
+        - title
+        - description
+        - lessonCount
+        - completedCount
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        syntax:
+          type: ["string", "null"]
+        example:
+          type: ["string", "null"]
+        output:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        moduleNumber:
+          type: integer
+        orderIndex:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - content
+        - moduleNumber
+        - orderIndex
+        - createdAt
+
+    CreateLessonBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        syntax:
+          type: ["string", "null"]
+        example:
+          type: ["string", "null"]
+        output:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        moduleNumber:
+          type: integer
+        orderIndex:
+          type: integer
+      required:
+        - title
+        - content
+        - moduleNumber
+        - orderIndex
+
+    UpdateLessonBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        syntax:
+          type: ["string", "null"]
+        example:
+          type: ["string", "null"]
+        output:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        moduleNumber:
+          type: integer
+        orderIndex:
+          type: integer
+
+    Program:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        problemStatement:
+          type: string
+        code:
+          type: string
+        output:
+          type: string
+        explanation:
+          type: string
+        category:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - problemStatement
+        - code
+        - output
+        - explanation
+        - category
+        - createdAt
+
+    CreateProgramBody:
+      type: object
+      properties:
+        title:
+          type: string
+        problemStatement:
+          type: string
+        code:
+          type: string
+        output:
+          type: string
+        explanation:
+          type: string
+        category:
+          type: string
+      required:
+        - title
+        - problemStatement
+        - code
+        - output
+        - explanation
+        - category
+
+    UpdateProgramBody:
+      type: object
+      properties:
+        title:
+          type: string
+        problemStatement:
+          type: string
+        code:
+          type: string
+        output:
+          type: string
+        explanation:
+          type: string
+        category:
+          type: string
+
+    ProgramCategory:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+      required:
+        - category
+        - count
+
+    Progress:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        lessonId:
+          type: integer
+        completed:
+          type: boolean
+        completedAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - userId
+        - lessonId
+        - completed
+
+    SearchResults:
+      type: object
+      properties:
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lesson"
+        programs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Program"
+        total:
+          type: integer
+      required:
+        - lessons
+        - programs
+        - total
+
+    ChatbotAskBody:
+      type: object
+      properties:
+        question:
+          type: string
+      required:
+        - question
+
+    ChatbotResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        messageId:
+          type: integer
+      required:
+        - answer
+        - messageId
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - role
+        - content
+        - createdAt
+
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalLessons:
+          type: integer
+        totalPrograms:
+          type: integer
+        totalProgressEntries:
+          type: integer
+        activeUsersThisWeek:
+          type: integer
+      required:
+        - totalUsers
+        - totalLessons
+        - totalPrograms
+        - totalProgressEntries
+        - activeUsersThisWeek
